@@ -1,5 +1,6 @@
 from django.shortcuts import render
-from django.views.generic import ListView , DetailView , FormView , TemplateView , CreateView
+from django.views.generic import ListView , DetailView , FormView , TemplateView , CreateView , UpdateView , DeleteView 
+from django.contrib.auth.mixins import LoginRequiredMixin , PermissionRequiredMixin
 
 from .models import Post
 from .forms import PostForm
@@ -13,7 +14,7 @@ def indexView(request):
 
 
 
-class IndexView(TemplateView):
+class IndexView( LoginRequiredMixin  , TemplateView):
     template_name = 'index.html'
     
     def get_context_data(self , **kwargs):
@@ -24,7 +25,7 @@ class IndexView(TemplateView):
     
     
     
-class PostListView(ListView):
+class PostListView( LoginRequiredMixin , ListView):
     model = Post
     paginate_by = 2
     ordering = "id"
@@ -34,7 +35,7 @@ class PostListView(ListView):
       
       
       
-class PostDetailView(DetailView):
+class PostDetailView( LoginRequiredMixin , DetailView):
       model = Post
       
       
@@ -51,7 +52,25 @@ class PostDetailView(DetailView):
 
 
 
-class PostCreateView(CreateView):
+class PostCreateView( LoginRequiredMixin , CreateView):
      model = Post
-     fields = ['author' , 'title' , 'content' , 'status' , 'category' , 'published_date']
+     form_class = PostForm
      success_url = "/blog/post/"
+     
+     def form_valid(self , form):
+         form.instance.author  = self.request.user
+         return super().form_valid(form)
+     
+     
+     
+class PostEditView( LoginRequiredMixin , UpdateView):
+    model = Post
+    form_class = PostForm
+    success_url = '/blog/post/'
+    
+    
+    
+class PostDeleteView( LoginRequiredMixin , DeleteView):
+    model = Post
+    form_class = PostForm
+    success_url = '/blog/post/'
